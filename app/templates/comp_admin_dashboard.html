@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Site Admin Dashboard{% endblock %}
+{% block content %}
+
+<div class="container my-4">
+    <div class="dashboard-header">
+        <div class="card-header-transparent d-flex justify-content-center p-2 mb-3">
+            <div class="font-weight-bold" style="font-size: 1.5rem;">Competition Admin Console</div>
+        </div>
+    </div>
+
+    <!-- Button Group for Navigation -->
+    <div class="row">
+        <!-- Left Side Button Group Navigation -->
+        <div class="col-md-3">
+            <a href="{{ url_for('competition_dashboard', role='CompetitionAdmin')  }}" class="btn btn-dark mt-3">
+                <i class ="fas fa-arrow-left me-2"B></i> Back to Competition List</a>
+            <div class="card p-3 mt-3" style="background-color: #e0e0e0; border-radius: 10px;">
+                {% if event_id %}
+                    <a href="{{ url_for('event_details', event_id=event_id) }}" target="content-frame" class="btn btn-primary my-2 {% if request.endpoint == 'event_details' %}active{% endif %}">
+                        Event Details
+                    </a>
+                    <a href="{{ url_for('add_edit_events', competition_id=competition_id, event_id=event_id) }}" target="content-frame" class="btn btn-primary my-2 {% if request.endpoint == 'add_edit_events' %}active{% endif %}">
+                        Edit Event
+                    </a>
+                    <a href="{{ url_for('create_competitors', competition_id=competition_id, event_id=event_id) }}" target="content-frame" class="btn btn-primary my-2 {% if request.endpoint == 'create_competitors' %}active{% endif %}">
+                        Create Competitors
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('add_edit_events', competition_id=competition_id) }}" target="content-frame" class="btn btn-outline-dark my-2 {% if request.endpoint == 'add_edit_events' %}active{% endif %}">
+                        <i class="fas fa-plus-circle"></i> Create Event
+                    </a>
+                    <a href="{{ url_for('event_competition_events_list_iframe', competition_id=competition_id, in_iframe='true') }}" target="content-frame" class="btn btn-outline-dark my-2 {% if request.endpoint == 'event_competition_events_list_iframe' %}active{% endif %}">
+                        <i class="fas fa-list"></i> All Events
+                    </a>
+                    <a href="{{ url_for('create_competitors', competition_id=competition_id) }}" target="content-frame" class="btn btn-outline-dark my-2 {% if request.endpoint == 'create_competitors' %}active{% endif %}">
+                        <i class="fas fa-users"></i> Create Competitors
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('competition_user_role_details', competition_id=competition_id) }}" target="content-frame" class="btn btn-outline-dark my-2 {% if request.endpoint == 'competition_user_role_details' %}active{% endif %}">
+                    <i class="fas fa-user-cog"></i> Competition User Role
+                </a>
+                <a href="{{ url_for('list_competitors', competition_id=competition_id) }}" target="content-frame" class="btn btn-outline-dark my-2 {% if request.endpoint == 'list_competitors' %}active{% endif %}">
+                    <i class="fas fa-users-cog"></i> Manage Competitors
+                </a>
+            </div>
+        </div>
+
+        <!-- Right Side Iframe -->
+        <div class="col-md-9">
+            <div class="iframe-container">
+                <iframe id="content-frame" name="content-frame"
+                    src="{% if event_id %}{{ url_for('event_details', event_id=event_id) }}{% else %}{{ url_for('add_edit_events', competition_id=competition_id) }}{% endif %}"
+                    style="border: none; width: 100%; height: 850px; border-radius: 8px;">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+    .btn {
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .btn.active {
+        background-color: black; /* Change active button background */
+        color: white; /* Change active button text color */
+        border-color: black; /* Change active button border color */
+    }
+
+    .btn:hover {
+        background-color: #393d41; /* Change background color on hover */
+        color: white; /* Change text color on hover */
+    }
+</style>
+
+<script>
+    // Function to handle the active button
+    function setActiveButton() {
+        const iframeSrc = document.getElementById('content-frame').src;
+        const buttons = document.querySelectorAll('.card a'); // Select all button links
+
+        buttons.forEach(button => {
+            // Remove the active class from all buttons
+            button.classList.remove('active');
+            // Check if the button href matches the iframe src
+            if (button.href === iframeSrc) {
+                button.classList.add('active'); // Add active class to the matched button
+            }
+        });
+    }
+
+    // Event listeners for button clicks
+    document.querySelectorAll('.card a').forEach(button => {
+        button.addEventListener('click', function (event) {
+            event.preventDefault(); // Prevent the default link behavior
+            document.getElementById('content-frame').src = this.href; // Set iframe src
+
+            // Manually trigger the active button setting
+            setActiveButton();
+        });
+    });
+
+    // Event listener for iframe load to set active button
+    document.getElementById('content-frame').addEventListener('load', setActiveButton);
+
+    // Optional: Set active button on page load (initial state)
+    window.addEventListener('DOMContentLoaded', setActiveButton);
+</script>
+
+{% endblock %}

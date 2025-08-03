@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}User Dashboard{% endblock %}
+{% block content %}
+
+
+<div class="container">
+    <!-- Dashboard Header -->
+    <div class="card-header card-header-transparent d-flex justify-content-center">User Dashboard</div>
+
+    <!-- Navigation Buttons -->
+    <div class="btn-group">
+        <a href="{{ url_for('create_competition') }}" target="content-frame" class="button {% if request.endpoint == 'create_competition' %}active{% endif %}">Create Competition</a>
+        <a href="{{ url_for('user_bans') }}" target="content-frame" class="button {% if request.endpoint == 'user_bans' %}active{% endif %}">My Bans</a>
+    </div>   
+    
+    <!-- Content Frame to display pages like Create Competition and Notification Center -->
+    <iframe id="content-frame" name="content-frame" src="{{ url_for('create_competition') }}" 
+            style="width: 100%; height: 600px; border: none;"></iframe>
+</div>
+
+<script>
+    // Function to handle the active button
+    function setActiveButton() {
+        const iframeSrc = document.getElementById('content-frame').src;
+        const buttons = document.querySelectorAll('.btn-group .button');
+        buttons.forEach(button => {
+            button.classList.remove('active');
+            if (button.href === iframeSrc) {
+                button.classList.add('active');
+            }
+        });
+    }
+
+    // Event listeners for button clicks
+    document.querySelectorAll('.btn-group .button').forEach(button => {
+        button.addEventListener('click', function(event) {
+            event.preventDefault();
+            document.getElementById('content-frame').src = this.href;
+
+            document.querySelectorAll('.btn-group .button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            this.classList.add('active');
+        });
+    });
+
+    // Set the correct button active on page load
+    document.getElementById('content-frame').addEventListener('load', setActiveButton);
+    // Iframe script
+    window.addEventListener('message', function(event) {
+        if (event.data.type === 'flash') {
+            // Handle the flash message in the iframe
+            alert(event.data.message); // Example handling
+        }
+    });
+
+   
+</script>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+{% endblock %}

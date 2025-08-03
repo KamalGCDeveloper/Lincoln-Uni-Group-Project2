@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .required-label::after {
+            content: ' *'; /* Adds the asterisk */
+            color: red;   /* Makes the asterisk red */
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="alert-container">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-center">
+                {% if event %} Edit Event {% else %} Create Event {% endif %}
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_edit_events',competition_id=competition_id, event_id=event.EventID if event else None) }}" enctype="multipart/form-data">
+                    <div class="row mb-3">
+                        <div class="form-group col-sm-6">
+                            <label for="event_name" class="required-label">Title</label>
+                            <input type="text" class="form-control" id="event_name" name="event_name" value="{{ event.EventName if event else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="form-group col-sm-6">
+                            <label for="event_categories" class="required-label">Categories</label>
+                            <input type="text" class="form-control" id="event_categories" name="event_categories" value="{{ event.Categories if event else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="form-group col-sm-6">
+                            <label for="event_location" class="required-label">Location</label>
+                            <input type="text" class="form-control" id="event_location" name="event_location" value="{{ event.Location if event else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="form-group col-sm-12">
+                            <label for="event_description" class="required-label">Event Description</label>
+                            <input type="text" class="form-control" id="event_description" name="event_description" value="{{ event.Description if event else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="form-group col-sm-6">
+                            <label for="event_start_date" class="required-label">Start Date</label>
+                            <input type="date" class="form-control" id="event_start_date" name="event_start_date" value="{{ event.StartDate if event else '' }}" min="{{ current_date }}" required>
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label for="event_end_date" class="required-label">End Date</label>
+                            <input type="date" class="form-control" id="event_end_date" name="event_end_date" value="{{ event.EndDate if event else '' }}" min="{{ next_date }}" required>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary">
+                            {% if event %} Update Event {% else %} Create Event {% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get references to the start and end date input elements
+        const startDateInput = document.getElementById('event_start_date');
+        const endDateInput = document.getElementById('event_end_date');
+    
+        // Add an event listener to the start date input to update the minimum value for the end date
+        startDateInput.addEventListener('change', function() {
+            // Create a new Date object for the selected start date
+            const startDate = new Date(this.value);
+            // Add one day to the start date
+            const minEndDate = new Date(startDate);
+            minEndDate.setDate(startDate.getDate() + 1);
+    
+            // Format the minEndDate to 'YYYY-MM-DD' format for the input
+            const day = String(minEndDate.getDate()).padStart(2, '0');
+            const month = String(minEndDate.getMonth() + 1).padStart(2, '0'); // Months are zero-indexed
+            const year = minEndDate.getFullYear();
+            endDateInput.min = `${year}-${month}-${day}`;
+    
+            // Clear end date if it's before the new min date
+            if (endDateInput.value && endDateInput.value < endDateInput.min) {
+                endDateInput.value = ''; 
+            }
+        });
+    </script>
+    
+</body>
+</html>

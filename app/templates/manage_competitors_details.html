@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-center">
+                        Edit Competitor
+                    </div>
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                    <div class="alert-container">
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% endwith %}
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('list_competitors', competitor_id=competitor.CompetitorID) }}" enctype="multipart/form-data">
+
+                            <div class="form-group row mb-3">
+                                <label for="competition_id" class="required-label">Competition</label>
+                                <div class="col-sm">
+                                    <select class="form-control" id="event_id" name="event_id" {% if competition_id %}disabled{% endif %} required>
+                                        {% for comp in events %}
+                                            <option value="{{ comp.CompetitionID }}">
+                                            {{ comp.Title }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group row mb-3">
+                                <label for="competition_id" class="required-label">Events</label>
+                                <div class="col-sm">
+                                    <select class="form-control" id="competition_id" name="competition_id" {% if event_id %}disabled{% endif %} required>
+                                        {% for comp in events %}
+                                            <option value="{{ comp.EventID }}">
+                                            {{ comp.EventName }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row mb-3">
+                                <label for="name" class="required-label">Competitors name</label>
+                                <div class="col-sm">
+                                    <input type="text" class="form-control" id="name" name="name" 
+                                           value="{{ competitor.CompetitorName if competitor else '' }}" required>
+                                </div>
+                            </div>
+                            <div class="form-group row mb-3">
+                                <label for="description" class="required-label">Competitors Description</label>
+                                <div class="col-sm">
+                                    <input type="text" class="form-control" id="description" name="description" 
+                                           value="{{ competitor.Description if competitor else '' }}" required>
+                                </div>
+                            </div>
+                            <div class="form-group row mb-3">
+                                <label for="competitors_image" class="required-label">Competitors Image</label>
+                                <input type="hidden" class="form-control-file" name='existing_image' value="{{competitor.CompetitorImage}}"/>
+                                    
+                                <div class="col-sm">
+                                    <input type="file" class="form-control-file" id="competitors_image" name="competitors_image" accept="image/*" 
+                                           {% if not competitor %}required{% endif %}>
+                                    {% if competitor and competitor.CompetitorImage %}
+                                    <div class="mt-2">
+                                        <img src="{{ url_for('static', filename='competitor_images/' + competitor.CompetitorImage) }}" 
+                                             class="img-thumbnail" alt="Competitor Image">
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                                     
+                            <div class="text-center">
+                                <button type="submit" name="action" value="update" class="btn btn-primary mr-2">Update</button>
+                                <button type="submit" name="action" value="delete" class="btn btn-danger mr-2">Delete</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

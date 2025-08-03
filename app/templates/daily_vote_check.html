@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+
+<body>
+    <div class="container mt-5">
+        <h1>Daily Vote Check</h1>
+        <form method="POST" action="/daily_vote_check/{{ competition_id }}">
+            <div class="form-group">
+                <label for="eventSelect">Select Unfinalised Event:</label>
+                <select id="eventSelect" name="event_id" class="form-control" onchange="updateDateRestrictions()">
+                    <option value="">Select an event</option>
+                    {% for event in events %}
+                    <option value="{{ event.EventID }}" data-start-date="{{ event.StartDate }}">{{ event.EventName }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="dateInput">Select Date:</label>
+                <input type="date" id="dateInput" name="date" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Check Votes</button>
+        </form>
+
+        {% if total_votes is not none %}
+        <h2 class="mt-4">Total Votes</h2>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Event Name</th>
+                    <th>Date</th>
+                    <th>Total Votes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ selected_event_name }}</td>
+                    <td>{{ date }}</td>
+                    <td>{{ total_votes }}</td>
+                </tr>
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+
+    <script>
+        function updateDateRestrictions() {
+            var select = document.getElementById("eventSelect");
+            var selectedOption = select.options[select.selectedIndex];
+
+            // Get the start date from data attributes
+            var startDate = selectedOption.getAttribute("data-start-date");
+
+            var dateInput = document.getElementById("dateInput");
+
+            // Set the min attribute to the start date (ensure it's in 'YYYY-MM-DD')
+            dateInput.setAttribute("min", startDate);
+        }
+    </script>
+</body>
+</html>

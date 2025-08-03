@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+<body>
+    <div class="container mt-5">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="alert-container">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <h2 class="text-center mb-4">Banned Users</h2>
+
+        {% if banned_users %}
+        <div class="row">
+            {% for banned_user in banned_users %}
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">User: {{ banned_user.user_name }}
+                            <span class="badge badge-secondary float-right">Bans: {{ banned_user.ban_count }}</span>
+                        </h5>
+                        {% if not banned_user.is_site_wide_banned %}
+                        <h6 class="card-subtitle mt-3 mb-2 text-muted">Banned Competition(s): </h6>
+                        <h6 class="card-subtitle mb-2 text-muted">{{ banned_user.competition_name }}</h6>
+                        {% endif %}
+                        <p class="card-text">
+                            {% if banned_user.is_site_wide_banned %}
+                            <strong>Ban Type:</strong> Site-wide
+                            {% else %}
+                            <strong>Ban Type:</strong> Competition-level
+                            {% endif %}
+                        </p>
+
+                        <!-- Display appeal reason and creation timestamp -->
+                        {% if banned_user.appeal_reason %}
+                        <p class="card-text">
+                            <strong>User Appeal Reason:</strong> {{ banned_user.appeal_reason }}
+                        </p>
+                        <p class="card-text">
+                            <strong>Submit on:</strong> {{ banned_user.appeal_created_at }}
+                        </p>
+                        {% endif %}
+
+                        <form action="/site_admin/review_site_ban_appeal" method="POST">
+                            <input type="hidden" name="banned_user_id" value="{{ banned_user.user_id }}">
+                            <div class="d-flex justify-content-between">
+                                {% if banned_user.is_site_wide_banned %}
+                                <button type="submit" name="action" value="revoke" class="btn btn-success">
+                                    Revoke Site-wide Ban
+                                </button>
+                                {% else %}
+                                <button type="submit" name="action" value="uphold" class="btn btn-danger">
+                                    Issue Site-wide Ban
+                                </button>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <h5 class="text-center mt-4">No banned user found.</h5>
+        {% endif %}
+    </div>
+</body>
+
+</html>

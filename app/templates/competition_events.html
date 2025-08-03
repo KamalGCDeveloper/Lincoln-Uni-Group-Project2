@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <title>Events for {{ competition_title }}</title>
+</head>
+<body>
+    <div class="container my-4">
+        <div class="dashboard-header">
+            <div class="card-header-transparent d-flex justify-content-center p-2 mb-3">
+                <div class="font-weight-bold" style="font-size: 1.5rem;">Events for Competition {{ competition_title }}</div>
+            </div>
+        </div>
+        <br>
+        <a href="{{ url_for('comp_admin_dashboard', competition_id=competition_id) }}" class="btn btn-primary ml-5">Manage Competition</a>
+        <br>
+        <table class="table table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>Event Name</th>
+                    <th>Competition Role</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                    <tr>
+                        <td>
+                            {% if event['Status'] == 'Upcoming' %}
+                                <a href="{{ url_for('comp_admin_dashboard', competition_id=competition_id, event_id=event['EventID']) }}">
+                                    {{ event['EventName'] }}
+                                </a>
+                            {% else %}
+                                {{ event['EventName'] }}
+                            {% endif %}
+                        </td>
+                        <td>{{ event['Role'] }}</td>
+                        <td>{{ event['StartDate'] }}</td>
+                        <td>{{ event['EndDate'] }}</td>
+                        <td>
+                            {% if event['Status'] == 'Completed' %}
+                                <span class="badge badge-danger">Completed</span>
+                            {% elif event['Status'] == 'Ongoing' %}
+                                <span class="badge badge-success">Ongoing</span>
+                            {% else %}
+                                <span class="badge badge-warning">Upcoming</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

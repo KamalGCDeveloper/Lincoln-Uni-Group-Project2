@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .required-label::after {
+            content: ' *';
+            /* Adds the asterisk */
+            color: rgb(255, 149, 0);
+            /* Makes the asterisk red */
+        }
+    </style>
+</head>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<body>
+    <div class="container mt-5">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="alert-container">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <h2>Issue Detail</h2>
+        <!-- Issue Details -->
+        <div class="card">
+            <div class="card-header">
+                <h4>{{ issue.Title }}</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>ID:</strong> {{ issue.RequestID }}</p>
+                <p><strong>Email:</strong> {{ issue.Email }}</p>
+                <p><strong>Description:</strong> {{ issue.Description }}</p>
+                <p><strong>Status:</strong> {{ issue.Status }}</p>
+
+                <!-- Assigned To -->
+                <p><strong>Assigned To:</strong>
+                    {% if assigned_person_name %}
+                        {{ assigned_person_name }}
+                    {% else %}
+                    Not assigned
+                    {% endif %}
+                </p>
+
+                <p><strong>Created At:</strong> {{ issue.CreatedAt.strftime('%d-%m-%Y') }}</p>
+
+                <!-- Action Buttons -->
+                <div class="mt-3">
+                {%if issue.Status ==  'New' %}
+                    <!-- Take Button triggers the modal -->
+                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#confirmTakeModal">Take</button>
+
+                    <!-- Assign and Drop buttons -->
+                {% elif issue.Status !=  'Resolved' %}
+                    <a href="{{ url_for('assign_user', issue_id=issue.RequestID) }}" class="btn btn-warning d-inline">Assign</a>
+
+                    <form action="{{ url_for('issue_action', issue_id=issue.RequestID, action='drop') }}" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-danger">Drop</button>
+                    </form>
+
+                    <!-- Resolved Button -->
+                    <form action="{{ url_for('issue_action', issue_id=issue.RequestID, action='resolve') }}" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-success">Resolved</button>
+                    </form>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('issue_list') }}" class="btn btn-primary mt-3">Back to Issues</a>
+    </div>
+
+    <!-- Modal for Take Confirmation -->
+    <div class="modal fade" id="confirmTakeModal" tabindex="-1" aria-labelledby="confirmTakeModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmTakeModalLabel">Confirm Take Action</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to take this issue?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <form id="takeForm" action="{{ url_for('issue_action', issue_id=issue.RequestID, action='take') }}" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-primary">Confirm</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</body>
+
+</html>

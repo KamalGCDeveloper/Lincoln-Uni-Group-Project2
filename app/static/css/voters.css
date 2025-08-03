@@ -1,0 +1,28 @@
+body {
+    background-color: rgb(165, 186, 152)!important;
+}
+
+.navbar {
+    background-color: #00A388 !important;
+    font-size: large !important;
+}
+
+.nav-link {
+    color: rgb(0, 0, 0)!important;
+}
+
+.button.active {
+    background-color: #859267 !important; /* Active button background color */
+    color: rgb(141, 191, 191)!important;
+}
+
+.card-header-transparent {
+    background-color: rgba(255, 255, 255, 0.7); /* White background with 70% opacity */
+    color: #000; /* Text color to ensure readability */
+}
+
+iframe#content-frame {
+    width: 100% !important;
+    border: none; /* Remove default border */
+    margin-top: 20px;
+}

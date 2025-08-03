@@ -1,0 +1,202 @@
+html,
+body {
+    margin: 0;
+    height: 100%;
+    font-family: 'Roboto', sans-serif;
+}
+
+body {
+    
+    background: #134E5E;  /* fallback for old browsers */
+    background: -webkit-linear-gradient(to right, #71B280, #134E5E);  /* Chrome 10-25, Safari 5.1-6 */
+    background: linear-gradient(to right, #71B280, #134E5E); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed; 
+    margin: 0;
+    padding: 0;
+    
+}
+.navbar-brand span, .nav-link, .footer {
+    font-family: 'Roboto', sans-serif;
+}
+
+.navbar-nav .nav-item.active .nav-link {
+    font-weight: bold;
+    color: #007bff;
+    font-family: 'Roboto', sans-serif;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+    color: #333;
+}
+
+.navbar-brand img {
+    height: 45px; /* Adjust the logo size */
+    margin-right: 8px;
+}
+
+.navbar-brand span {
+    font-size: 1.0rem; /* Adjust the font size */
+    color: #333;
+}
+
+/* Show dropdown on hover */
+.nav-item.dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+/* Custom styles for user image */
+.user-image {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover; /* Ensures the image maintains aspect ratio */
+    margin-right: 5px; /* Adds spacing between image and username */
+}
+
+/* Ensures the navbar items are well spaced */
+.navbar-nav .nav-item {
+    margin-right: 15px; /* Adjust spacing between navigation items */
+}
+.navbar {
+    height: 8vh;
+    margin-bottom: 20px;
+    font-size: medium !important;
+    
+}
+.card {
+    margin-bottom: 20px;
+}
+
+.container {
+    min-height: 85vh;
+    font-size: large;
+    
+}
+
+.nav-link {
+    color: rgb(32, 57, 43)!important;
+    
+}
+
+.dynamic-title {
+    font-size: 3rem; /* Adjust size as needed */
+    font-weight: bold;
+    animation: colorChange 5s infinite; /* Adjust duration as needed */
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3); /* Optional: add shadow for better readability */
+}
+
+
+footer {
+    height: 5vh; /* Ensure the height is appropriate for your content */
+    color: blue;
+    background-color: #f8f9fa;
+    text-align: center;
+    padding: 10px 0; /* Optional: Add padding for visual spacing */
+}
+
+.footer-logo {
+    max-height: 50px; /* Adjust this based on your design */
+    max-width: 100%;
+    height: auto; /* Maintain aspect ratio */
+}
+
+
+.card-title {
+    display: flex;
+    align-items: center;
+}
+
+.arrow-container {
+    display: inline-block;
+    margin-left: 16px; /* Adjust spacing between name and arrow */
+}
+
+.arrow-down {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 8px solid #000;
+    transition: transform 0.5s;
+    vertical-align: middle;
+}
+
+.arrow-down.rotate {
+    transform: rotate(180deg);
+}
+
+.form-check .d-flex {
+    display: flex;
+    align-items: center; /* Align items vertically centered */
+}
+
+.form-check-input {
+    margin-right: 8px; /* Space between radio button and text */
+}
+
+.image-container {
+    text-align: center; /* Center image horizontally */
+    margin-bottom: 16px; /* Optional: space below the image */
+}
+
+.card-img-top {
+    max-width: 100%; /* Ensure the image fits within the container */
+    height: auto; /* Maintain aspect ratio */
+}
+
+/* Ensures the flash message box adjusts to fit its content */
+.flash-message {
+    text-align: center; /* Centers the text within the container */
+    margin-top: 20px; /* Margin to separate the flash message from other content */
+}
+
+/* Countdown timer styles */
+.countdown {
+    font-size: 1.25rem; /* Slightly larger font size for prominence */
+    font-weight: bold;
+    color: #dc3545; /* Default red color for urgency */
+    transition: color 0.5s ease; /* Smooth color transition */
+}
+
+/* Color when time is about to end */
+.countdown.urgent {
+    color: #ff4500; /* Orange for urgency */
+}
+
+/* Color for ended countdowns */
+.text-danger {
+    color: #dc3545; /* Red color for ended countdowns */
+}
+
+.vote-container {
+    display: inline-block;
+    padding: 10px 15px;
+    background-color: #007bff; /* Bootstrap primary color or any color of your choice */
+    color: white;
+    font-size: 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.3s;
+}
+
+.vote-container:hover {
+    background-color: #0056b3; /* Darker shade for hover effect */
+}
+
+.competition-card {
+    transition: transform 0.2s; /* Smooth transition for the transform */
+}
+
+.competition-card:hover {
+    transform: scale(1.05); /* Scale the card up by 5% on hover */
+    /* Optional: You could also add a shadow effect for more depth */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); /* Adds a shadow on hover */
+}

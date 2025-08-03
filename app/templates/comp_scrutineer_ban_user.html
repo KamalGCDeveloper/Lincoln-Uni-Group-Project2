@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ban User</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            margin-top: 50px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background-color: white;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #343a40;
+        }
+        .form-group label {
+            font-weight: bold;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        .alert {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Ban User</h2>
+    
+    <!-- Flash message -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('ban_user', user_id=user_id) }}" method="POST">
+        <div class="form-group">
+            <label for="username">User:</label>
+            <input type="text" class="form-control" id="username" name="username" readonly value="{{ username }}">
+            <input type="hidden" name="user_id" value="{{ user_id }}">
+            <input type="hidden" name="created_by" value="{{ created_by }}">
+        </div>
+
+        <div class="form-group" id="competition_id_group">
+            <label for="competition_id">Competition:</label>
+            <input type="text" class="form-control" id="competition_name" name="competition_name" readonly value="{{ competition_name }}">
+            <input type="hidden" id="competition_id" name="competition_id" value="{{ request.args.get('competition_id', '') }}">
+            <input type="hidden" id="ban_type" name="ban_type" value="Competition">
+        </div>
+
+        <div class="form-group">
+            <label for="ban_reason">Ban Reason:</label>
+            <textarea class="form-control" id="ban_reason" name="ban_reason" rows="3" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Ban User</button>
+    </form>
+
+    <!-- Return Button -->
+    <div class="text-center mt-3">
+        <a href="{{ url_for('event_ip_check', event_id=event_id, competition_id=competition_id) }}" class="btn btn-success mx-auto">Return to Event IP Check</a>
+    </div></div>
+
+</body>
+</html>

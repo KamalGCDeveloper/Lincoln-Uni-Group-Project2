@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <title>{{ competition.Title }} - Manage Roles</title>
+
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed; /* Ensure equal width for all columns */
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+        }
+
+        /* Optional: Adjust column width or font size if needed */
+        td {
+            word-wrap: break-word; /* Ensures text doesn't overflow */
+        }
+    </style>
+</head>
+
+
+    
+        <body>
+            <div class="container mt-5">
+                <div class="card-header d-flex justify-content-center">Manage Roles for {{ competition.Title }}</div>
+        
+            <h4>Assign Role to User</h4>
+            <form method="POST" action="{{ url_for('update_competition_user_role', competition_id=competition.CompetitionID) }}">
+                <label for="user">Select User:</label>
+                <select name="user" id="user">
+                    <option value="">Select a user</option>
+                    {% for user in unassigned_users %}
+                    <option value="{{ user.UserID }}">{{ user.Username }} ({{ user.FirstName }} {{ user.LastName }})</option>
+                    {% endfor %}
+                </select>
+        
+                <label for="role">Select Role:</label>
+                <select name="role" id="role">
+                    <option value="None">None</option>
+                    <option value="CompetitionAdmin">Competition Admin</option>
+                    <option value="CompetitionScrutineer">Competition Scrutineer</option>
+                </select>
+        
+                <button type="submit">Assign Role</button>
+            </form>
+        
+            <h4>Assigned Roles</h4>
+            <form method="POST" action="{{ url_for('update_competition_user_role', competition_id=competition.CompetitionID) }}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Current Role</th>
+                            <th>Remove Role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in assigned_users %}
+                        <tr>
+                            <td>{{ user.Username }} ({{ user.FirstName }} {{ user.LastName }})</td>
+                            <td>{{ user.Role }}</td>
+                            <td>
+                                <input type="checkbox" name="remove_roles" value="{{ user.UserID }}"> Remove
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <br>
+                <button type="submit">Update Roles</button>
+            </form>
+        </body>
+</html>

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Support Dashboard{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="card-header-transparent d-flex justify-content-center p-2 mb-3">
+            <div class="font-weight-bold" style="font-size: 1.5rem;">Support Request Dashboard</div>
+        </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="card p-2 mb-3" style="background-color: #b9c2b9;">
+        <div class="btn-group d-flex justify-content-center" role="group" aria-label="Helper dashboard navigation">
+            <a href="{{ url_for('support_request') }}" target="content-frame" class="btn btn-outline-dark mx-2 {% if request.endpoint == 'support_request' %}active{% endif %}">
+                <i class="fas fa-plus-circle"></i> Submit Support Request
+            </a>
+            <a href="{{ url_for('support_list') }}" target="content-frame" class="btn btn-outline-dark mx-2 {% if request.endpoint == 'support_list' %}active{% endif %}">
+                <i class="fas fa-list"></i> View My Request
+            </a>
+        </div>
+    </div>
+
+    <!-- Iframe Content Area -->
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <iframe id="content-frame" name="content-frame" src="{{ url_for('support_request') }}" style="width: 100%; height: 850px; border: none;"></iframe>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+    .btn-group .btn.active {
+        background-color: black;
+        color: white;
+        border-color: black;
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script>
+    // Function to handle the active button
+    function setActiveButton() {
+        const iframeSrc = document.getElementById('content-frame').src;
+        const buttons = document.querySelectorAll('.btn-group .btn');
+        buttons.forEach(button => {
+            button.classList.remove('active');
+            if (button.href === iframeSrc) {
+                button.classList.add('active');
+            }
+        });
+    }
+
+    // Event listeners for button clicks
+    document.querySelectorAll('.btn-group .btn').forEach(button => {
+        button.addEventListener('click', function(event) {
+            event.preventDefault();
+            document.getElementById('content-frame').src = this.href;
+
+            document.querySelectorAll('.btn-group .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            this.classList.add('active');
+        });
+    });
+
+    document.getElementById('content-frame').addEventListener('load', setActiveButton);
+
+    window.addEventListener('message', function(event) {
+        if (event.data.type === 'flash') {
+            alert(event.data.message); 
+        }
+    });
+</script>
+
+{% endblock %}

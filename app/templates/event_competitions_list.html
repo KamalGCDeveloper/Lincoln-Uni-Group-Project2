@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Site Admin Dashboard{% endblock %}
+{% block content %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <title>Competition List</title>
+</head>
+
+<!-- Template Display for Competitions -->
+<body>
+    <div class="container my-4">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="card-header-transparent d-flex justify-content-center p-2 mb-3">
+                <div class="font-weight-bold" style="font-size: 1.5rem;">Competitions</div>
+            </div>
+        </div>
+
+        <!-- Admin Console Layout -->
+        <div class="row">
+            <!-- Competition List Column -->
+            <div class="col-md-3">
+                <div class="card p-3 mt-3" style="background-color: #e0e0e0; border-radius: 10px;">
+                    <h5>Competitions</h5>
+                    {% if competitions %}
+                        <ul class="list-group">
+                            {% for competition in competitions %}
+                                <li class="list-group-item">
+                                    <a href="{{ url_for('event_competition_events_list', competition_id=competition['CompetitionID']) }}"
+                                       onclick="event.preventDefault(); selectCompetition('{{ competition['Title'] }}', this.href);">
+                                        {{ competition['Title'] }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No competitions found.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Side Iframe Column -->
+            <div class="col-md-9">
+                <div class="iframe-container">
+                    <div id="competition-message" class="font-weight-bold" style="font-size: 1.5rem;">
+                        Please Select Competition
+                    </div>
+                    <iframe id="content-frame" name="content-frame"
+                            style="border: none; width: 100%; height: 850px; border-radius: 8px;">
+                    </iframe>
+                </div>
+            </div>
+        </div>    
+    </div>
+</body>
+
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<!-- Custom Styling for Buttons -->
+<style>
+    .btn {
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .btn.active {
+        background-color: black;
+        color: white;
+        border-color: black;
+    }
+
+    .btn:hover {
+        background-color: #393d41;
+        color: white;
+    }
+</style>
+
+<!-- JavaScript for Iframe and Active Button Handling -->
+<script>
+    // Function to handle the active button
+    function setActiveButton() {
+        const iframeSrc = document.getElementById('content-frame').src;
+        const buttons = document.querySelectorAll('.card a');
+
+        buttons.forEach(button => {
+            button.classList.remove('active');
+            if (button.href === iframeSrc) {
+                button.classList.add('active');
+            }
+        });
+    }
+
+    // Function to select a competition
+    function selectCompetition(competitionName, competitionUrl) {
+        // Hide the message
+        document.getElementById("competition-message").style.display = "none";
+
+        // Display the selected competition message
+        const messageDiv = document.createElement("div");
+        messageDiv.className = "font-weight-bold";
+        messageDiv.style.fontSize = "1.5rem";
+        messageDiv.textContent = "The competition is: " + competitionName;
+
+        // Insert the message below the iframe
+        const iframeContainer = document.querySelector(".iframe-container");
+        iframeContainer.insertBefore(messageDiv, document.getElementById("content-frame"));
+
+        // Load the competition URL into the iframe
+        document.getElementById('content-frame').src = competitionUrl;
+        setActiveButton();
+    }
+
+    // Add event listener to set active button on iframe load
+    document.getElementById('content-frame').addEventListener('load', setActiveButton);
+    window.addEventListener('DOMContentLoaded', setActiveButton);
+</script>
+
+{% endblock %}

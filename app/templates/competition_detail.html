@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Competitions{% endblock %}
+{% block content %}
+
+<div class="container mt-5" style="{% if competition['BackgroundImage'] %}background-image: url('{{ url_for('static', filename='competition_themes/' + competition['BackgroundImage']) }}');{% endif %} 
+    background-size: cover; background-position: center; color: {{ competition['Color'] | default('none') }};">
+    <!-- Title and Add Event Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-weight-bold" style="font-family: '{{ competition['Font'] | default('Arial') }}';">
+                {{ competition.Title }}
+            </h2>
+            <p class="text-muted">{{ competition.Description }}</p>
+        </div>
+    </div>
+
+    <div class="container mt-3">
+
+        <!-- Events Section (cards style) -->
+        <h3 class="mt-4 mb-3">Events</h3>
+        <div class="row">
+            {% for event in events %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm competition-card" style="background-color: rgba(255, 255, 255, 0.8);">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ event.EventName }}</h5>
+                        <p class="card-text text-muted">{{ event.Description }}</p>
+                        <p class="card-text">
+                            <small class="text-muted">Start: {{ event.StartDate }} | End: {{ event.EndDate }}</small>
+                        </p>
+                        <a href="{{ url_for('event_detail', event_id=event.EventID) }}" class="btn btn-primary">View
+                            Event</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">No sub-events available for this competition.</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Return Buttons -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('competition_dashboard') }}" class="btn btn-secondary" style="background-color: {{ competition['Color'] | default('transparent') }}; 
+                   color: white; font-family: '{{ competition['Font'] | default('Arial') }}';">
+                Go to Competition Dashboard
+            </a>
+            <a href="{{ url_for('home') }}" class="btn btn-secondary ml-2" style="background-color: {{ competition['Color'] | default('transparent') }}; 
+                   color: white; font-family: '{{ competition['Font'] | default('Arial') }}';">
+                Return to Home Page
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

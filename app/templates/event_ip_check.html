@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <title>Event IP Check</title>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <style>
+        .sortable {
+            cursor: pointer;
+        }
+
+        .sortable:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body class="container mt-5">
+    <h1 class="text-center mb-4">Event IP Check</h1>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="alert-container">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Event selection form -->
+    <form method="POST" class="mb-5">
+        <div class="form-group">
+            <select class="form-control" name="event_id" id="event_id" required>
+                <option value="" disabled selected>Select an unfinalised event</option>
+                {% for event in events %}
+                <option value="{{ event.EventID }}">{{ event.EventName }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+
+    {% if votes %}
+    <h2 class="text-center">Votes for the Selected Event</h2>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover mt-4">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col" class="sortable" data-sort="vote_time">
+                        Vote Time <i class="fas fa-sort"></i>
+                    </th>
+                    <th scope="col">Username</th>
+                    <th scope="col">Competitor Name</th>
+                    <th scope="col" class="sortable" data-sort="vote_ip">
+                        IP Address <i class="fas fa-sort"></i>
+                    </th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vote in votes %}
+                <tr>
+                    <td>{{ vote.vote_time }}</td>
+                    <td>
+                        {{ vote.voted_user }}
+                        {% if vote.ban_type is not none %}
+                        <span class="badge badge-danger ml-2 float-right">Banned</span>
+                        {% else %}
+                        <a href="/ban_user/{{ vote['user_id'] }}?competition_id={{ competition_id }}"
+                            class="btn btn-primary btn-sm float-right">
+                            Ban User
+                        </a>
+                        {% endif %}
+                    </td>
+                    <td>{{ vote.competitor_name }}</td>
+                    <td>{{ vote.vote_ip }}</td>
+                    <td>
+                        {% if vote.is_valid == 1 %}
+                        <button class="btn btn-danger btn-sm open-modal" data-toggle="modal" data-target="#confirmModal"
+                            data-ip="{{ vote.vote_ip }}" data-eventid="{{ event_id }}"
+                            data-competitionid="{{ competition_id }}">
+                            Invalidate
+                        </button>
+                        {% else %}
+                        <button class="btn btn-secondary btn-sm" disabled>Invalidated</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Modal -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" role="dialog" aria-labelledby="confirmModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmModalLabel">Confirm Invalidation</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to invalidate all votes from this ip address?
+                    <input type="hidden" id="modal_ip" name="ip_address">
+                    <input type="hidden" id="modal_eventid" name="event_id">
+                    <input type="hidden" id="modal_competitionid" name="competition_id">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmInvalidate">Invalidate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            $('.open-modal').on('click', function () {
+                $('#modal_ip').val($(this).data('ip'));
+                $('#modal_eventid').val($(this).data('eventid'));
+                $('#modal_competitionid').val($(this).data('competitionid'));
+            });
+
+            $('#confirmInvalidate').on('click', function () {
+                $('<form>', {
+                    action: "{{ url_for('invalidate_votes') }}",
+                    method: "POST"
+                }).append(
+                    $('<input>', {
+                        type: 'hidden',
+                        name: 'ip_address',
+                        value: $('#modal_ip').val()
+                    }),
+                    $('<input>', {
+                        type: 'hidden',
+                        name: 'event_id',
+                        value: $('#modal_eventid').val()
+                    }),
+                    $('<input>', {
+                        type: 'hidden',
+                        name: 'competition_id',
+                        value: $('#modal_competitionid').val()
+                    })
+                ).appendTo('body').submit();
+            });
+
+            let sortOrder = {
+                vote_time: 'asc',
+                vote_ip: 'asc'
+            };
+
+            $('.sortable').on('click', function () {
+                var sortKey = $(this).data('sort');
+                var votes = $('tbody tr').toArray();
+
+                // Toggle sort order
+                sortOrder[sortKey] = sortOrder[sortKey] === 'asc' ? 'desc' : 'asc';
+
+                votes.sort(function (a, b) {
+                    var valA, valB;
+
+                    if (sortKey === 'vote_time') {
+                        valA = new Date($(a).find('td:eq(0)').text());
+                        valB = new Date($(b).find('td:eq(0)').text());
+                    } else if (sortKey === 'vote_ip') {
+                        valA = $(a).find('td:eq(3)').text();
+                        valB = $(b).find('td:eq(3)').text();
+                    }
+
+                    // Determine sort order
+                    return sortOrder[sortKey] === 'asc' ? (valA > valB ? 1 : -1) : (valA < valB ? 1 : -1);
+                });
+
+                // Clear existing rows and append sorted rows
+                $('tbody').empty().append(votes);
+
+                // Update icons
+                $('.sortable i').removeClass('fa-sort-up fa-sort-down'); // Remove existing sort icons
+                $(this).find('i').removeClass('fa-sort').addClass(sortOrder[sortKey] === 'asc' ? 'fa-sort-up' : 'fa-sort-down');
+            });
+        });
+    </script>
+</body>
+
+</html>

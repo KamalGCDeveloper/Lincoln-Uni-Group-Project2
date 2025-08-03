@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Competition Scrutineer Console{% endblock %}
+{% block content %}
+
+
+<div class="container my-4">
+    <div class="dashboard-header">
+        <div class="card-header-transparent d-flex justify-content-center p-2 mb-3">
+            <div class="font-weight-bold" style="font-size: 1.5rem;">Competition Scrutineer Console
+        </div>
+    </div>
+    <div class="container mt-3" style="background-color: white; padding: 20px;">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <h1 class="text-center mt-5 mb-4">Select a Competition</h1>
+                <label for="competitionSelect">Please choose a competition before proceeding with further operations:</label>
+                {% for competition in competitions %}
+                <li class="list-group-item mt-2 mb-2">
+                    <form method="POST" action="{{ url_for('comp_scrutineer_competition_confirm')}}">
+                        <button  class="btn btn-outline-info form-control">{{ competition['Title'] }}</button>
+                        <input type="hidden" name="competition_id" value="{{competition['CompetitionID']}}">
+                    </form>
+                </li>
+                {% endfor %}
+
+                {% if competitions|length == 0 %}
+                    <div class="alert alert-warning mt-4 text-center mt-4">No competitions available for you as a competition scrutineer.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-group .btn.active {
+        background-color: black;
+        color: white;
+        border-color: black;
+    }
+</style>
+
+<script>
+    // Function to handle the active button
+    function setActiveButton() {
+        const iframeSrc = document.getElementById('content-frame').src;
+        const buttons = document.querySelectorAll('.btn-group .button');
+        buttons.forEach(button => {
+            button.classList.remove('active');
+            if (button.href === iframeSrc) {
+                button.classList.add('active');
+            }
+        });
+    }
+
+    // Event listeners for button clicks
+    document.querySelectorAll('.btn-group .button').forEach(button => {
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+            document.getElementById('content-frame').src = this.href;
+
+            document.querySelectorAll('.btn-group .button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            this.classList.add('active');
+        });
+    });
+
+    // Set the correct button active on page load
+    document.getElementById('content-frame').addEventListener('load', setActiveButton);
+    // Iframe script
+    window.addEventListener('message', function (event) {
+        if (event.data.type === 'flash') {
+            // Handle the flash message in the iframe
+            alert(event.data.message); // Example handling
+        }
+    });
+
+
+</script>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.2/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+{% endblock %}

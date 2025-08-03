@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<body>
+    <div class="container mt-5">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="alert-container">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+
+        <h2 class="text-center">{{ event.EventName }} - Details</h2>
+        <div class="card mb-4">
+            <img src="{{ url_for('static', filename='profile_images/' + (event.EventImage or 'demopic.png')) }}"
+                class="card-img-top" alt="{{ event.EventName }}" />
+            <div class="card-body">
+                <p class="card-text">{{ event.Description }}</p>
+                <p class="card-text"><strong>Start Date:</strong> {{ event.StartDate }}</p>
+                <p class="card-text"><strong>End Date:</strong> {{ event.EndDate }}</p>
+                {% if event.isFinalised %}
+                <p class="card-text"><strong>Winner:</strong>
+                    {% if winner %}
+                    {% set winner_competitor = (competitors | selectattr('CompetitorID', 'equalto', winner) | first) %}
+                    {% if winner_competitor %}
+                    <i class="fas fa-trophy" style="color: gold; margin-right: 5px;"></i> <!-- Trophy icon -->
+                    {{ winner_competitor.CompetitorName }}
+                    {% else %}
+                    No winner
+                    {% endif %}
+                    {% else %}
+                    No winner
+                    {% endif %}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <h3 class="mt-4">Competitors</h3>
+        <div class="row">
+            {% for competitor in competitors %}
+            <div class="col-md-4 mb-3">
+                <div
+                    class="card {% if user_id and has_voted and competitor.CompetitorID in voted_competitors %}bg-success text-white{% endif %}">
+                    <img src="{{ url_for('static', filename='competitor_images/' + (competitor.CompetitorImage or 'default_image.png')) }}"
+                        class="card-img-top" alt="{{ competitor.CompetitorName }}"
+                        style="height: 150px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ competitor.CompetitorName }}</h5>
+                        <p class="card-text">{{ competitor.Description }}</p>
+                        <p class="card-text"><strong>Votes:</strong> {{ vote_counts[competitor.CompetitorID] |
+                            default(0) }}
+                        </p>
+                        {% if not event.isFinalised and current_date <= event.EndDate %} <form
+                            action="{{ url_for('vote', competitor_id=competitor.CompetitorID, event_id=event.EventID) }}"
+                            method="POST" class="d-inline">
+                            {% if user_id %}
+                            {% if user_banned %}
+                            <div class="alert-danger mt-2" role="alert">
+                                You are banned from voting for events in this competition.
+                            </div>
+                            {% elif site_ban_record %}
+                            <div class="alert-danger mt-2" role="alert">
+                                You are banned from voting for any competition.
+                            </div>
+                            {% elif not has_voted %}
+                            <button type="submit" class="btn btn-primary btn-sm">Vote</button>
+                            {% else %}
+                            <div class="alert-info mt-2" role="alert">
+                                You have already voted in this event.
+                            </div>
+                            {% endif %}
+                            {% else %}
+                            <div class="alert-warning mt-2" role="alert">
+                                You can only vote after <a href="{{ url_for('login') }}" class="alert-link">logging
+                                    in</a>.
+                            </div>
+                            {% endif %}
+                            </form>
+                            {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% if loop.index % 3 == 0 %}
+        </div>
+        <div class="row">
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Return Buttons -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('all_events', competition_id=event.CompetitionID) }}"
+                class="btn btn-secondary mt-4">Return to Events Page</a>
+        </div>
+    </div>
+
+    </div>
+</body>
+
+</html>

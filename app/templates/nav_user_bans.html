@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+
+<div style="min-height: 85vh;">
+    <h2 class="text-center mt-4 mb-4">My Bans</h2>
+    {% if bans %}
+    <div class="row mx-3">
+        {% for ban in bans %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        {{ ban.CompetitionTitle if ban.CompetitionTitle else 'Site-wide bann' }}
+                        <span class="badge badge-secondary float-right">banned type: {{ ban.BanType }}</span>
+                    </h5>
+                    <p class="card-text"><strong>Banned Reason:</strong> {{ ban.BanReason }}</p>
+                    {% if ban.AppealStatus == 'Rejected' %}
+                    <div class="alert alert-danger" role="alert">
+                        Your appeal has been rejected.
+                    </div>
+                    {% elif not ban.hasAppealed %}
+                    <form action="/submit_ban_appeal" method="POST">
+                        <div class="form-group">
+                            <label for="appeal_reason_{{ ban.BanID }}">Appeal Reason</label>
+                            <textarea class="form-control" id="appeal_reason_{{ ban.BanID }}" name="appeal_reason"
+                                rows="3" placeholder="Enter your appeal reason" required></textarea>
+                        </div>
+                        <input type="hidden" name="ban_id" value="{{ ban.BanID }}">
+                        <input type="hidden" name="next" value="nav_user_bans">  <!-- Specify the origin page -->
+                        <button type="submit" class="btn btn-primary btn-block mt-3">Submit Appeal</button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info mt-3" role="alert">
+                        Appeal submitted, awaiting review.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <h5 class="text-center mt-4">You are not banned from any competition.</h5>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .required-label::after {
+            content: ' *'; /* Adds the asterisk */
+            color: rgb(255, 149, 0); /* Makes the asterisk red */
+        }
+        .clickable-container {
+            color: black; /* Default text color */
+            transition: color 0.3s ease; /* Smooth transition for color change */
+            display: block; /* Ensures the entire container is clickable */
+            text-decoration: none; /* Remove underline for links */
+        }
+
+        .clickable-container:hover {
+            background-color: #f8f9fa; /* Light gray background on hover */
+            color: #007bff; /* Change text color to blue shade on hover */
+            cursor: pointer; /* Pointer cursor on hover */
+        }
+
+        .clickable-container:hover p {
+            color: #007bff; /* Change text color for paragraphs on hover */
+        }
+
+        .status, .assigned-to {
+            min-width: 120px; /* Set a minimum width for consistency */
+            text-align: left; /* Align text to the left */
+        }
+        
+        .status {
+            width: 150px; /* Fixed width for status */
+        }
+
+        .assigned-to {
+            width: 235px; /* Fixed width for assigned to */
+        }
+
+        /* Styling for issue status sections */
+        .status-section {
+            margin-top: 20px;
+            border: 1px solid #007bff;
+            border-radius: 5px;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+
+        .status-title {
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <div class="container mt-5">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="alert-container">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% if issues %}
+            {% set statuses = ['New', 'Open', 'Resolved'] %}
+            {% for status in statuses %}
+                <div class="status-section">
+                    <div class="status-title">{{ status }}</div>
+                    {% for issue in issues %}
+                        {% if issue.Status == status %}
+                        <a href="{{ url_for('issue_detail', issue_id=issue.RequestID) }}" class="text-decoration-none clickable-container">
+                            <div class="row align-items-center mb-2 border p-2">
+                                <div class="col">
+                                    <p class="mb-0 text-black"><strong>Title:</strong> {{ issue.Title }}</p>
+                                </div>
+                                <div class="col-auto status">
+                                    <p class="mb-0 text-black"><strong>Status:</strong> {{ issue.Status }}</p>
+                                </div>
+                                <div class="col-auto assigned-to">
+                                    <p class="mb-0 text-black"><strong>Assigned To:</strong>
+                                        {% if issue.Username %}
+                                        {{ issue.Username }}
+                                        {% else %}
+                                        Not assigned
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info mt-3" role="alert">
+                No issues found.
+            </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>

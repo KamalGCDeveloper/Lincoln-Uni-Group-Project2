@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+{% block title %}Competitions{% endblock %}
+{% block content %}
+
+<div class="container mt-5" style="background-color: #f8f9fa;">
+
+    <!-- Form for custom styles -->
+    <div class="container-fluid">
+        <h4 class="text-center mb-4">Customize Competition Theme - {{ competition.Title }}</h4>
+        <form action="{{ url_for('comp_style_customize', competition_id=competition.CompetitionID) }}" method="POST"
+            enctype="multipart/form-data">
+            <div class="card mb-0"> <!-- Set mb-0 to ensure no margin at the bottom of the card -->
+                <div class="card-body" style="background-color: #87CEEB;"> <!-- Light sky blue background -->
+                    <div class="form-group mb-2"> <!-- Use mb-2 for less margin -->
+                        <label for="color">Text Color</label>
+                        <input type="text" class="form-control" id="color" name="color"
+                            value="{{ competition['Color'] }}">
+                    </div>
+                    <div class="form-group mb-2"> <!-- Use mb-2 for less margin -->
+                        <label for="font">Font Style</label>
+                        <select class="form-control" id="font" name="font">
+                            <option value="Arial" {% if competition['Font']=='Arial' %}selected{% endif %}>Arial
+                            </option>
+                            <option value="Verdana" {% if competition['Font']=='Verdana' %}selected{% endif %}>Verdana
+                            </option>
+                            <option value="Times New Roman" {% if competition['Font']=='Times New Roman' %}selected{%
+                                endif %}>Times New Roman</option>
+                        </select>
+                    </div>
+                    <div class="form-group text-center mb-2"> <!-- Use mb-2 for less margin -->
+                        <label for="competition_theme_image" class="col-form-label">Competition Theme Image</label>
+                        {% if competition['BackgroundImage'] %}
+                        <img id="image_preview"
+                            src="{{ url_for('static', filename='competition_themes/' + competition['BackgroundImage']) }}"
+                            class="img-thumbnail mx-auto d-block" style="width: 150px; height: 150px;">
+                        <input type="hidden" name="current_theme_image" value="{{ competition['BackgroundImage'] }}">
+                        <button type="button" class="btn btn-link p-0 mt-2" id="delete_button"
+                            onclick="removeThemeImage()">Remove Theme Image</button>
+                        <input type="checkbox" id="delete_image" name="delete_image" style="display: none;">
+                        {% else %}
+                        <p>No current competition background image</p>
+                        <img id="image_preview" class="img-thumbnail mx-auto d-block"
+                            style="display: none; width: 150px; height: 150px;">
+                        {% endif %}
+                        <input type="file" class="form-control mt-2 mx-auto" style="width: 50%;" id="background_image"
+                            name="background_image" onchange="previewImage()">
+                    </div>
+
+                    <div class="text-center">
+                        <!-- Preview button for customized theme -->
+                        <button type="button" class="btn btn-info btn-custom mt-3 mr-3" onclick="previewTheme(4)"
+                            data-toggle="modal" data-target="#previewModal">Preview</button>
+                        <button type="submit" class="btn btn-primary mt-3 ml-3" style="width: 250px;">Apply Customized
+                            Theme</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- form for choosing default themes -->
+    <h4 class="text-center mb-4 mt-3">Or Choose a Default Theme</h4>
+    <form action="{{ url_for('comp_style_default', competition_id=competition.CompetitionID) }}" method="POST">
+        <div class="row text-center">
+            <!-- Default Theme 1 -->
+            <div class="col-md-4">
+                <label for="theme1"> <!-- Wrap the card in a label -->
+                    <div class="card" id="card-theme1" data-theme="1">
+                        <div class="card-body" style="background-color: #dfdddd; font-family: Arial;">
+                            <h5 class="card-title" style = "color:#1c6c77"><strong>Theme 1</strong></h5>
+                            <p class="card-text" style = "color:#1c6c77">Font: Arial</p>
+                            <p class="card-text" style = "color:#1c6c77">Text Color: Pale Cyan</p>
+                            <img src="{{ url_for('static', filename='competition_themes/theme4_background.jpg') }}"
+                                class="img-thumbnail" style="width: 150px; height: 150px;">
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="radio" name="default_theme" id="theme1" value="1"
+                                    {% if competition['DefaultTheme']=='1' %}checked{% endif %} style="display: none;">
+                                <!-- Hide the radio button -->
+                                <label class="form-check-label" for="theme1">Select Theme 1</label>
+                            </div>
+                            <!-- Preview button for theme 1 -->
+                            <button type="button" class="btn btn-info btn-custom mt-3" onclick="previewTheme(1)"
+                                data-toggle="modal" data-target="#previewModal">
+                                Preview Theme 1
+                            </button>
+                        </div>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Default Theme 2 -->
+            <div class="col-md-4">
+                <label for="theme2"> <!-- Wrap the card in a label -->
+                    <div class="card" id="card-theme2" data-theme="2">
+                        <div class="card-body" style="background-color: #dfdddd; font-family: Verdana;">
+                            <h5 class="card-title" style = "color: #cfbf2a"><strong>Theme 2</strong></h5>
+                            <p class="card-text" style = "color: #cfbf2a">Font: Verdana</p>
+                            <p class="card-text" style = "color: #cfbf2a">Text Color: Banana Yellow</p>
+                            <img src="{{ url_for('static', filename='competition_themes/theme2_background.jpg') }}"
+                                class="img-thumbnail" style="width: 150px; height: 150px;">
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="radio" name="default_theme" id="theme2" value="2"
+                                    {% if competition['DefaultTheme']=='2' %}checked{% endif %} style="display: none;">
+                                <!-- Hide the radio button -->
+                                <label class="form-check-label" for="theme2">Select Theme 2</label>
+                            </div>
+                            <!-- Preview button for theme 2 -->
+                            <button type="button" class="btn btn-info btn-custom mt-3" onclick="previewTheme(2)"
+                                data-toggle="modal" data-target="#previewModal">
+                                Preview Theme 2
+                            </button>
+                        </div>
+                    </div>
+            </div>
+
+            <!-- Default Theme 3 -->
+            <div class="col-md-4">
+                <label for="theme3"> <!-- Wrap the card in a label -->
+                    <div class="card" id="card-theme3" data-theme="3">
+                        <div class="card-body" style="background-color: #dfdddd; font-family: 'Times New Roman';">
+                            <h5 class="card-title" style="color:#477414" ><strong>Theme 3</strong></h5>
+                            <p class="card-text" style="color:#477414">Font: Times New Roman</p>
+                            <p class="card-text" style="color:#477414">Text Color: Dark Green</p>
+                            <img src="{{ url_for('static', filename='competition_themes/theme3_background.jpg') }}"
+                                class="img-thumbnail" style="width: 150px; height: 150px;">
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="radio" name="default_theme" id="theme3" value="3"
+                                    {% if competition['DefaultTheme']=='3' %}checked{% endif %} style="display: none;">
+                                <!-- Hide the radio button -->
+                                <label class="form-check-label" for="theme3">Select Theme 3</label>
+                            </div>
+                            <!-- Preview button for theme 3 -->
+                            <button type="button" class="btn btn-info btn-custom mt-3" onclick="previewTheme(3)"
+                                data-toggle="modal" data-target="#previewModal">
+                                Preview Theme 3
+                            </button>
+                        </div>
+                    </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-success btn-custom mb-3">Apply Default Theme</button>
+        </div>
+    </form>
+
+    <!-- Preview Modal -->
+    <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="previewModalLabel">Competition Page Preview</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <!-- the preview content -->
+                    <div class="container mt-5" id="previewContainer"
+                        style="background-size: cover; background-position: center; color: black;">
+                        <!-- Preview content gets dynamically updated -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h2 id="previewTitle" class="font-weight-bold"></h2>
+                                <p id="previewDescription" class="text-muted"></p>
+                            </div>
+                        </div>
+
+                        <!-- Preview of Events Section -->
+                        <h3 class="mt-4 mb-3">Events</h3>
+                        <div class="row">
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card shadow-sm h-100" style="background-color: rgba(255, 255, 255, 0.8);">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Sample Event 1</h5>
+                                        <p class="card-text text-muted">Sample description for event 1.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card shadow-sm h-100" style="background-color: rgba(255, 255, 255, 0.8);">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Sample Event 2</h5>
+                                        <p class="card-text text-muted">Sample description for event 2.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <!-- Close Button -->
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+
+                    <!-- Apply Theme Button -->
+                    <form id="applyTheme" method="POST"
+                        action="{{ url_for('comp_style_default', competition_id=competition.CompetitionID) }}">
+                        <input type="hidden" name="default_theme" id="selectedTheme">
+                        <button type="submit" class="btn btn-success">Apply This Theme</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function previewImage() {
+        var fileInput = document.getElementById('background_image');
+        var deleteButton = document.getElementById('delete_button');
+        var imagePreview = document.getElementById('image_preview');
+
+        if (fileInput.files && fileInput.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+                deleteButton.style.display = 'inline-block';
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            imagePreview.src = '';
+            imagePreview.style.display = 'none';
+            deleteButton.style.display = 'none';
+        }
+    }
+
+    function removeThemeImage() {
+        document.getElementById('background_image').value = '';
+        document.getElementById('image_preview').src = '';
+        document.getElementById('image_preview').style.display = 'none';
+        document.getElementById('delete_image').checked = true;
+    }
+
+    function previewTheme(themeNumber) {
+        var previewContainer = document.getElementById('previewContainer');
+        var previewTitle = document.getElementById('previewTitle');
+        var previewDescription = document.getElementById('previewDescription');
+        document.getElementById('selectedTheme').value = themeNumber;
+
+        // Get the form values
+        const color = document.getElementById('color').value;
+        const font = document.getElementById('font').value;
+        const backgroundImageInput = document.getElementById('background_image');
+
+        // Function to apply the theme
+        function applyTheme(themeNumber, backgroundImageUrl) {
+            if (themeNumber === 1) {
+                previewContainer.style.color = "#0c6470";
+                previewContainer.style.fontFamily = "Arial";
+                previewTitle.innerText = "Theme 1 - Arial";
+                previewDescription.innerText = "This is a preview of Theme 1.";
+                previewContainer.style.backgroundImage = "url('/static/competition_themes/theme4_background.jpg')";
+                previewContainer.style.backgroundSize = "cover";
+                previewContainer.style.backgroundPosition = "center";
+            } else if (themeNumber === 2) {
+                previewContainer.style.color = "#b6a50b";
+                previewContainer.style.fontFamily = "Verdana";
+                previewTitle.innerText = "Theme 2 - Verdana";
+                previewDescription.innerText = "This is a preview of Theme 2.";
+                previewContainer.style.backgroundImage = "url('/static/competition_themes/theme2_background.jpg')";
+                previewContainer.style.backgroundSize = "cover";
+                previewContainer.style.backgroundPosition = "center";
+            } else if (themeNumber === 3) {
+                previewContainer.style.color = "#66b50c";
+                previewContainer.style.fontFamily = "'Times New Roman'";
+                previewTitle.innerText = "Theme 3 - Times New Roman";
+                previewDescription.innerText = "This is a preview of Theme 3.";
+                previewContainer.style.backgroundImage = "url('/static/competition_themes/theme3_background.jpg')";
+                previewContainer.style.backgroundSize = "cover";
+                previewContainer.style.backgroundPosition = "center";
+            } else if (themeNumber === 4) {
+                previewContainer.style.color = color;
+                previewContainer.style.fontFamily = font;
+                previewTitle.innerText = "Customized Theme";
+                previewDescription.innerText = "This is a preview of Customized Theme.";
+                previewContainer.style.backgroundImage = `url("${backgroundImageUrl}")`;
+                previewContainer.style.backgroundSize = "cover";
+                previewContainer.style.backgroundPosition = "center";
+            }
+        }
+
+        // Check if a background image file has been selected
+        if (backgroundImageInput.files && backgroundImageInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const backgroundImageUrl = e.target.result; // Get the URL of the loaded image
+                applyTheme(themeNumber, backgroundImageUrl); // Apply the theme with the loaded image URL
+            };
+            reader.readAsDataURL(backgroundImageInput.files[0]); // Read the file as a data URL
+        } else {
+            // If no file selected, use current background image from the hidden input
+            const backgroundImageUrl = document.getElementById('image_preview').src || '';
+            applyTheme(themeNumber, backgroundImageUrl); // Apply the theme with the existing image URL
+        }
+    }
+
+</script>
+
+<script>
+    $(document).ready(function () {
+        $("#color").spectrum({
+            color: "{{ competition.color }}",
+            showInput: true,
+            showAlpha: true,
+            preferredFormat: "hex",
+            change: function (color) {
+                $(this).val(color.toHexString());
+            }
+        });
+    });
+</script>
+
+<script>
+    // Function to handle theme selection
+    document.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('click', () => {
+            // Get the associated radio button
+            const radio = card.querySelector('input[type="radio"]');
+            // Change the checked state of the radio button
+            radio.checked = true;
+
+            // Clear borders from all cards
+            document.querySelectorAll('.card').forEach((otherCard) => {
+                otherCard.style.border = 'none'; // Reset border
+                otherCard.style.fontWeight = 'normal'; // Reset font weight
+            });
+
+            // Set border and font weight for the selected card
+            card.style.border = '2px solid blue'; // Change border color to blue
+            card.style.fontWeight = 'bold'; // Optional: make the font bold
+        });
+    });
+</script>
+
+
+<style>
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .card {
+        cursor: pointer;
+        /* Change cursor to pointer on hover */
+    }
+
+    .card:hover {
+        opacity: 0.9;
+        /* Optional: Slightly change opacity on hover for visual feedback */
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        transition: background 0.3s ease, transform 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+        border-color: #004085;
+    }
+
+    .btn-custom {
+        width: 200px;
+        background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        transition: background 0.3s ease, transform 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-custom:hover {
+        background: linear-gradient(135deg, #218838 0%, #1e7e34 100%);
+        transform: scale(1.05);
+    }
+
+    .btn-custom:focus {
+        outline: none;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2), 0 0 0 4px rgba(40, 167, 69, 0.3);
+    }
+
+    #previewContainer {
+        background-color: #f8f9fa;
+        min-height: 300px;
+        padding: 20px;
+    }
+</style>
+
+{% endblock %}

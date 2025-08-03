@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Competitions{% endblock %}
+{% block content %}
+
+<!-- External CSS -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/competitions.css') }}">
+<!-- Bootstrap Icons (Optional for adding icons) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<style>
+    .rainbow-badge {
+        background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #4b0082, #9400d3);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s;
+    }
+
+    .rainbow-badge:hover {
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="container my-4">
+    <div class="dashboard-header">
+        <div class="card-header-transparent d-flex justify-content-center p-2 mb-3">
+            {% if selected_role == 'CompetitionAdmin' %}
+                <div class="font-weight-bold" style="font-size: 1.5rem;">Admin - Competitions List</div>
+            {% elif selected_role == 'CompetitionScrutineer' %}
+                <div class="font-weight-bold" style="font-size: 1.5rem;">Scrutineer - Competitions List</div>
+            {% endif %}
+        </div>
+    </div>
+
+        <br>    
+
+        <div class="row g-4">
+            {% for competition in competitions %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm competition-card" 
+                    style="{% if competition['competition'].BackgroundImage %}background-image: url('{{ url_for('static', filename='competition_themes/' + competition['competition'].BackgroundImage) }}');{% endif %} 
+                            background-size: cover; background-position: center; color: {{ competition['competition'].Color | default('none') }};"
+                            >
+                    <div class="card-body d-flex flex-column">
+                        <!-- Competition Title -->
+                        <h3 class="competition-title mb-3">
+                            <strong>{{ competition['competition'].Title }}</strong>
+                        </h3>
+
+                        <!-- Theme Styling Badge -->
+                        {% if competition['competition'].Role == 'CompetitionAdmin' %}
+                        <a href="{{ url_for('comp_style_customize', competition_id=competition['competition'].CompetitionID) }}"
+                            class="badge role-badge d-inline-flex align-items-center rainbow-badge mt-2 mb-3">
+                            Customize Style
+                        </a>
+                        {% endif %}
+
+                        <!-- Competition Description -->
+                        <p class="card-text mt-2">{{ competition['competition'].Description }}</p>
+
+                        <!-- Events List -->
+                        <div class="event-list mt-auto">
+                            <ul class="list-group list-group-flush">
+                                {% for event in competition['events'] %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <a href="{{ url_for('event_detail', event_id=event.EventID) }}"
+                                        class="stretched-link text-decoration-none">{{ event.EventName }}</a>
+                                    {% if event.isFinalised %}
+                                    <span class="badge bg-warning text-dark">Finalized</span>
+                                    {% elif event.StartDate <= now and event.EndDate >= now %}
+                                    <span class="badge bg-primary">Ongoing</span>
+                                    {% elif event.EndDate < now %}
+                                    <span class="badge bg-info text-dark">Finished</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Upcoming</span>
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <!-- View Details Button -->
+                        <a href="{{ url_for('competition_detail', competition_id=competition['competition'].CompetitionID) }}"
+                            class="btn btn-primary mt-3">View Details</a>
+                        
+                         <!-- Manage Competition Button -->
+                        {% if competition['competition'].Role == 'CompetitionAdmin' %}
+                            <a href="{{ url_for('comp_admin_dashboard', competition_id=competition['competition'].CompetitionID) }}"
+                                class="btn btn-warning mt-3">Manage Competition</a>
+                        {% elif competition['competition'].Role == 'CompetitionScrutineer'%}
+                            <a href="{{ url_for('comp_scrutineer_dashboard', competition_id=competition['competition'].CompetitionID) }}"
+                                class="btn btn-warning mt-3">Manage Competition</a>
+                        {% endif %}
+
+                    </div>
+                    <div class="card-footer text-muted text-center">
+                        Created: {{ competition['competition'].CreatedAt.strftime('%d %B %Y') }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination Controls -->
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('competition_dashboard', page=page-1, role=selected_role) }}"
+                        aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('competition_dashboard', page=p, role=selected_role) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+
+                {% if page < total_pages %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('competition_dashboard', page=page+1, role=selected_role) }}"
+                        aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+
+{% endblock %}
